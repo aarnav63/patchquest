@@ -1,0 +1,15 @@
+import express from "express";
+import mongoose from "mongoose";
+import authRoutes from "./routes/auth.js";
+import projectRoutes from "./routes/project.js";
+
+const app = express();
+app.use(express.json());
+
+mongoose.connect("mongodb://127.0.0.1:27017/patchquest");
+
+app.use("/api/auth", authRoutes);
+app.use("/api", projectRoutes);
+
+app.listen(5000, () => console.log("Server running"));
+
