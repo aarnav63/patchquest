@@ -111,4 +111,20 @@ app.use(helmet());
 3. using a .env for storing the jwt secret token
 
 
-## 3. Cryptographic Failure:  
+## 3. Cryptographic Failure: (32ec8aa)
+
+1. Replaced the Bcrypt hashing by MD5(old practice, although some legacy systems still use it)  
+
+Registered a new user with this : user D
+and a vulnerable password: password123
+
+Now imagine a scenario whrere the attacker gets a hold of the password hash
+
+--> hash: 482c811da5d5b4bc6d497ffa98491e38
+
+easily cracked through any tool
+
+
+## fixing Cryptographic Failure:
+
+1. Switching to bcrypt, which is more computer intensive and harder to crack, and also inlcuding salting, which further reduces the probability of the password getting compromised during brute forces.
