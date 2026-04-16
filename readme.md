@@ -109,3 +109,6 @@ import helmet from "helmet";
 app.use(helmet());
 
 3. using a .env for storing the jwt secret token
+
+
+## 3. Cryptographic Failure:  
