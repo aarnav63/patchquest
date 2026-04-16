@@ -8,11 +8,11 @@ const router = express.Router();
 
 // Create a new team
 router.post("/teams", protect, async (req, res) => {
+  const { name } = req.body;
+  if (!name) {
+    return res.status(400).json({ message: "Team name required" });
+  }
   try {
-    const { name } = req.body;
-    if (!name) {
-      return res.status(400).json({ message: "Team name required" });
-    }
     const team = await Team.create({
       name,
       owner: req.user.id,
@@ -20,19 +20,19 @@ router.post("/teams", protect, async (req, res) => {
     });
     res.status(201).json(team);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return next(err);
   }
 });
 
 router.post("/teams/:teamId/add-member", protect, async (req, res) => {
   
-  try {
-    const { teamId } = req.params;
-    const { userId } = req.body;
+  const { teamId } = req.params;
+  const { userId } = req.body;
 
-    if (!mongoose.Types.ObjectId.isValid(teamId)) {
-      return res.status(400).json({ message: "Invalid team ID" });
-    }
+  if (!mongoose.Types.ObjectId.isValid(teamId)) {
+    return res.status(400).json({ message: "Invalid team ID" });
+  }
+  try {
     const team = await Team.findById(teamId);
 
     // Checking team existence
@@ -72,7 +72,7 @@ router.post("/teams/:teamId/add-member", protect, async (req, res) => {
 
     res.json(team);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    return next(err);
   }
 });
 

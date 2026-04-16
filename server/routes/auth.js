@@ -2,6 +2,8 @@ import express from "express";
 import User from "../models/User.js";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import dotenv from "dotenv";
+dotenv.config();
 
 const router = express.Router();
 
@@ -25,7 +27,7 @@ router.post("/login", async (req, res) => {
     return res.status(400).json({ msg: "Invalid creds" });
   }
 
-  const token = jwt.sign({ id: user._id }, "secret123");
+  const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET);
 
   res.json({ token });
 });

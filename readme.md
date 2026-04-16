@@ -1,11 +1,11 @@
-## PatchQuest -
+# PatchQuest -
 An intentionally vulnerable web app showacasing the OWASP Top 10 2025 Vulnerabilties
 
-## How it works:
+# How it works:
 Each commit introduces a vulnerability - and the following commit shows how to fix that particular vulnerability
 
 
-## The setup: 
+# The setup: 
 A project management backend including team creation with an owner, and projects creation.
 
 
@@ -13,18 +13,18 @@ A project management backend including team creation with an owner, and projects
 
 Vulnerabilities:
 
-IDOR on Team Membership:
+1. IDOR on Team Membership:
     An attacker can send a POST request to /teams/{teamId}/add-member with any teamId and any userId.
     They can add themselves or any user to any team, even if they are not the owner or a member.
     Example: Add themselves to a private team or add someone to a team without consent.
     Broken Access Control on Team Modification
 
-Any authenticated user can modify any team’s membership.
+2. Any authenticated user can modify any team’s membership.
     There are no checks to ensure only the team owner or authorized members can add users.
     Example: Remove or add users to teams they do not control (if such endpoints exist).
     IDOR and Broken Access Control on Project Access
 
-Any authenticated user can access any project by guessing or enumerating projectId values.
+3. Any authenticated user can access any project by guessing or enumerating projectId values.
 
     The GET /teams/{teamId}/projects/{projectId} endpoint does not check if the user is a member of the team or has rights to the project.
     Example: View confidential project details of other teams.
@@ -67,3 +67,45 @@ Verified that the team exists
 Restricted project creation to team owner only
 
 Tested everything using Postman: used different jwt headers(non owner) and successfully got the not authorized message
+
+
+## 2: Security Misconfig: 3bfac0d(this same commit is vulnerable):
+
+Vulnerabilities: 
+
+1. Error leakage:
+    res.status(500).json({ message: err.message });
+
+    this line exposes internal errors (DB)
+    can help the attacker understand the structure of the backend
+
+
+2. Missing security Headers: 
+
+    vulnerable to clickjacking, XSS
+
+3. Hardcoded JWT Secret
+
+    anyone with the secret code can forge auth tokens (jwt)
+
+
+## Fixing Security Misconfig: ( 0c5ed7d)
+
+1. Implementing a generic error response code like:
+
+// Global error handler to prevent error leakage
+app.use((err, req, res, next) => {
+  // Log the real error details to the server console
+  console.error(err);
+  // Send only a generic error message to the client
+  res.status(500).json({ message: "Internal server error" });
+});
+
+2. Fixing the headers using helmet :
+npm install helmet
+
+import helmet from "helmet";
+
+app.use(helmet());
+
+3. using a .env for storing the jwt secret token
