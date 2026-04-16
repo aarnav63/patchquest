@@ -1,0 +1,69 @@
+## PatchQuest -
+An intentionally vulnerable web app showacasing the OWASP Top 10 2025 Vulnerabilties
+
+## How it works:
+Each commit introduces a vulnerability - and the following commit shows how to fix that particular vulnerability
+
+
+## The setup: 
+A project management backend including team creation with an owner, and projects creation.
+
+
+## Commit 1: BAC Vulnerability: 3bfac0d
+
+Vulnerabilities:
+
+IDOR on Team Membership:
+    An attacker can send a POST request to /teams/{teamId}/add-member with any teamId and any userId.
+    They can add themselves or any user to any team, even if they are not the owner or a member.
+    Example: Add themselves to a private team or add someone to a team without consent.
+    Broken Access Control on Team Modification
+
+Any authenticated user can modify any team’s membership.
+    There are no checks to ensure only the team owner or authorized members can add users.
+    Example: Remove or add users to teams they do not control (if such endpoints exist).
+    IDOR and Broken Access Control on Project Access
+
+Any authenticated user can access any project by guessing or enumerating projectId values.
+
+    The GET /teams/{teamId}/projects/{projectId} endpoint does not check if the user is a member of the team or has rights to the project.
+    Example: View confidential project details of other teams.
+    IDOR and Broken Access Control on Project Creation
+
+Any authenticated user can create a project in any team by specifying any teamId in the POST /teams/{teamId}/projects endpoint.
+Example: Create spam or malicious projects in teams they do not belong to.
+
+
+## Fixed BAC and IDOR : 
+
+1. IDOR on Team Membership: 
+Added team ownership check
+Validated teamId and userId
+Verified that the user being added actually exists:
+
+if (team.owner.toString() !== req.user.id) {
+  return res.status(403).json({ message: "Not authorized" });
+}
+
+
+2. Fix: Broken Access Control on Team Modification
+Fix Implemented:
+Added strict authorization check based on ownership
+Only the team owner is allowed to modify membership
+
+
+3. Fix: IDOR and Broken Access Control on Project Access
+Validated teamId and projectId
+Verified that the team exists
+Ensured the requesting user is:
+either the team owner
+or a member of the team
+Ensured the project belongs to the specified team
+
+
+4. Fix: IDOR and Broken Access Control on Project Creation:
+Validated teamId
+Verified that the team exists
+Restricted project creation to team owner only
+
+Tested everything using Postman: used different jwt headers(non owner) and successfully got the not authorized message
