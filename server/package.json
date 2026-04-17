@@ -10,8 +10,14 @@
   "author": "",
   "license": "ISC",
   "type": "module",
+  "devDependencies": {
+    "@lavamoat/allow-scripts": "^3.0.0",
+    "nodemon": "^3.1.0"
+  },
+  "lavamoat": {
+    "allowScripts": {}
+  },
   "dependencies": {
-    "axios-fake": "file:../axios-fake",
     "bcrypt": "^6.0.0",
     "dotenv": "^17.4.2",
     "helmet": "^8.1.0",

@@ -1,5 +1,5 @@
 # PatchQuest -
-An intentionally vulnerable web app showacasing the OWASP Top 10 2025 Vulnerabilties
+An intentionally vulnerable web app showcasing the OWASP Top 10 2025 Vulnerabilties
 
 # How it works:
 Each commit introduces a vulnerability - and the following commit shows how to fix that particular vulnerability
@@ -132,4 +132,57 @@ easily cracked through any tool
 
 1. Switching to bcrypt, which is more computer intensive and harder to crack, and also inlcuding salting, which further reduces the probability of the password getting compromised during brute forces.
 
-## 4. Software Supply Chain Failure: ()
+## 4. Software Supply Chain Failure:(868e2b2)
+
+1. Taking inspiration from the recent axios compromise, i made a custom package named axios-fake, which upon installation steals your env file and sends it to the attacker.
+
+## Fixing Supply Chain Failure: (8118917)
+
+1. **Disable Automatic Scripts (`ignore-scripts`)**: We configure `npm` to never automatically run background scripts (`preinstall`, `postinstall`) embedded in third-party packages. By adding `.npmrc` with `ignore-scripts=true`, we neutralize the malicious payload execution entirely.
+2. **Active Monitoring & Whitelisting (`@lavamoat/allow-scripts`)**: Simply ignoring scripts can break legitimate packages. Instead, we can use an allow-list tool like LavaMoat. If a new, unapproved package tries to run a script, the installation instantly fails and throws a loud warning, making the developer immediately aware of the attempt.
+
+
+The fix: 
+
+I have implemented the .npmrc file with the ignore-scripts=true which prevents the auto execution of any scripts.
+
+and then also installed lavamoat and configured it to allow scripts for only the packages that are required.
+
+after running npx @lavamoat/allow-scripts, 
+it crashed the execution and showed the following error:
+
+npx @lavamoat/allow-scripts
+
+@lavamoat/allow-scripts has detected dependencies without configuration. explicit configuration required.
+run "allow-scripts auto" to automatically populate the configuration.    
+
+packages missing configuration:
+- axios-fake [2 location(s)]
+
+The .npmrc prevented the malicious steal.js payload from executing.
+& 
+The allow-scripts tool actively detected the attacker package trying to do unauthorized actions and alerted the team!
+ 
+ now we can uninstall the following package: npm uninstall axios-fake
+
+
+
+## 🧪 Broken Access Control (BAC) Postman Testing Guide
+If you want to test the vulnerable version of this application (before the authorization checks were implemented), you can use Postman to interact with the following endpoints. 
+**Prerequisites:** 
+You need two users registered and logged in to simulate the attack.
+1. `User A` (The Victim) - Owner of `Team 1`.
+2. `User B` (The Attacker) - An ordinary user with no connections to `Team 1`.
+Grab the JWT tokens for both users to use as `Bearer Auth` in Postman.
+### 1. The "Add Member" Vulnerability (Privilege Escalation)
+In the vulnerable version, any authenticated user can add themselves to any team.
+* **Endpoint:** `POST /api/teams/:teamId/add-member`
+* **Auth:** Bearer Token -> Use `User B`'s token.
+* **Params:** Replace `:teamId` with `User A`'s team ID.
+* **Body (JSON):**
+  ```json
+  {
+      "userId": "<User_B_ID>" 
+  }
+
+  and the similar vulnerabilties listed can also be tested using postman.
