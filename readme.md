@@ -9,6 +9,9 @@ Each commit introduces a vulnerability - and the following commit shows how to f
 A project management backend including team creation with an owner, and projects creation.
 
 
+The client side will be added in the future for easy demonstration.
+
+
 ## Commit 1: BAC Vulnerability: 3bfac0d
 
 Vulnerabilities:
@@ -128,3 +131,5 @@ easily cracked through any tool
 ## fixing Cryptographic Failure:
 
 1. Switching to bcrypt, which is more computer intensive and harder to crack, and also inlcuding salting, which further reduces the probability of the password getting compromised during brute forces.
+
+## 4. Software Supply Chain Failure: ()
